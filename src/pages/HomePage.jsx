@@ -1,11 +1,11 @@
-import ProductCard from '../components/ProductCard'
+import { Link } from 'react-router-dom'
+import './Market.css'
 import { categories, siteConfig } from '../data/site'
-import { getFeaturedProducts } from '../data/products'
+import { getDisplayPrice, products } from '../data/products'
 import { usePageSeo } from '../hooks/usePageSeo'
-import { buildPhoneHref } from '../utils/commerce'
+import { buildPhoneHref, buildZaloProductLink } from '../utils/commerce'
 
 function HomePage() {
-  const featuredProducts = getFeaturedProducts()
 
   usePageSeo({
     title: siteConfig.seo.title,
@@ -16,123 +16,69 @@ function HomePage() {
   })
 
   return (
-    <div>
-      <nav className="site-nav">
-        <div className="nav-inner">
-          <a href="/" className="brand-lockup" aria-label="Linh Hải Seafood - Trang chủ">
-            <div className="brand-mark" aria-hidden="true">
-              <span className="wave wave-one"></span>
-              <span className="wave wave-two"></span>
-              <span className="brand-fish"></span>
-            </div>
-            <div>
-              <p className="brand-kicker">Linh Hải Seafood</p>
-              <strong className="brand-name">Linh Hải Seafood</strong>
-            </div>
-          </a>
-
-          <div className="quick-actions">
-            <a href={buildPhoneHref(siteConfig.phoneNumber)} className="outline-button small-button">
-              Gọi ngay
-            </a>
-            <a
-              href={siteConfig.zaloLink}
-              target="_blank"
-              rel="noreferrer"
-              className="solid-button small-button"
-            >
-              Đặt qua Zalo
-            </a>
-          </div>
+    <div className="market">
+      <nav aria-label="Điều hướng chính">
+        <a className="identity" href="/">
+          <svg viewBox="0 0 56 40" width="50" fill="none" stroke="currentColor" strokeWidth="2.8" aria-hidden="true">
+            <path d="M3 20 Q19 -2 41 17 L53 9 50 20 53 31 41 23 Q19 42 3 20Z" />
+            <path d="M18 9 Q28 20 18 31 M25 11 Q35 20 25 29 M32 13 Q41 20 32 27" />
+            <circle cx="13" cy="19" r="1.5" />
+          </svg>
+          Linh Hải
+        </a>
+        <div className="jump">
+          <a href="#san-pham">Bảng giá</a>
+          <a href="#danh-muc">Danh mục</a>
+          <a href="#lien-he">Liên hệ</a>
         </div>
+        <a className="pill" href={siteConfig.zaloLink} target="_blank" rel="noreferrer">Đặt qua Zalo ↗</a>
       </nav>
-
-      <header className="hero-section">
-        <div className="page-shell hero-shell">
-          <div className="hero-copy">
-            <p className="eyebrow">Linh Hải Seafood</p>
-            <h1 className="hero-title">{siteConfig.heroTitle}</h1>
-            <p className="hero-text">{siteConfig.heroDescription}</p>
-            <div className="hero-cta-row">
-              <a href="#san-pham" className="solid-button">
-                Xem sản phẩm
-              </a>
-              <a href="#lien-he" className="outline-button light-outline-button">
-                Liên hệ ngay
-              </a>
+      <main>
+        <header>
+          <div>
+            <h1>{siteConfig.heroTitle}</h1>
+            <p>Chọn hải sản cho bữa cơm gia đình hay thực đơn của quán. Nhắn Linh Hải để hỏi giá và hẹn giờ giao.</p>
+            <div className="order">
+              <a href="#san-pham" className="pill">Xem bảng giá ↓</a>
+              <a href={buildPhoneHref(siteConfig.phoneNumber)}>Gọi ngay</a>
             </div>
           </div>
-        </div>
-      </header>
-
-      <section className="trust-bar" aria-label="Lý do khách hàng chọn Linh Hải Seafood">
-        <div className="page-shell trust-bar-inner">
-          {siteConfig.trustPoints.map((point) => (
-            <div key={point} className="trust-item">
-              {point}
-            </div>
+          <img src="https://images.unsplash.com/photo-1615141982883-c7ad0e69fd62?auto=format&fit=crop&w=1200&q=80"
+            width="1200" height="900" fetchPriority="high" alt="Cá, tôm hùm và hải sản trên đá lạnh" />
+        </header>
+        <ul>{siteConfig.trustPoints.map(point => <li key={point}>{point}</li>)}</ul>
+        <section id="san-pham">
+          <h2>Bảng giá hải sản</h2>
+          {products.map(product => (
+            <article key={product.slug}>
+              <div>
+                <h3><Link to={`/san-pham/${product.slug}`}>{product.name} <span aria-hidden="true">→</span></Link></h3>
+                <p>{product.shortDescription}</p>
+              </div>
+              <div>
+                <strong>{getDisplayPrice(product)}</strong>
+                <p>Còn {product.stock} {product.unit}</p>
+              </div>
+              <a href={buildZaloProductLink(product)} target="_blank" rel="noreferrer"
+                aria-label={`Hỏi qua Zalo về ${product.name}`}>Hỏi qua Zalo ↗</a>
+            </article>
           ))}
-        </div>
-      </section>
-
-      <main className="page-shell page-content">
-        <section className="section-block">
-          <div className="section-heading">
-            <p className="eyebrow">Danh mục chính</p>
-            <h2>Chọn nhanh nhóm hải sản phù hợp nhu cầu gia đình và quán ăn</h2>
-          </div>
-          <div className="category-grid">
-            {categories.map((item) => (
-              <article key={item.title} className="info-card">
-                <h3>{item.title}</h3>
-                <p>{item.description}</p>
-              </article>
-            ))}
-          </div>
         </section>
-
-        <section className="section-block" id="san-pham">
-          <div className="section-heading">
-            <p className="eyebrow">Sản phẩm nổi bật</p>
-            <h2>Một vài mặt hàng được khách hỏi nhiều và dễ đặt ngay trong ngày</h2>
-            <p className="section-supporting-text">
-              Hình ảnh rõ ràng, thông tin ngắn gọn và có trang chi tiết để khách xem nhanh trước khi
-              liên hệ đặt hàng.
-            </p>
-          </div>
-
-          <div className="product-grid">
-            {featuredProducts.map((product) => (
-              <ProductCard key={product.slug} product={product} />
-            ))}
-          </div>
+        <section id="danh-muc">
+          <h2>Danh mục</h2>
+          <div>{categories.map(item => (
+            <div key={item.title}><h3>{item.title}</h3><p>{item.description}</p></div>
+          ))}</div>
         </section>
-
-        <section className="section-block contact-section" id="lien-he">
-          <div className="contact-card warm-contact-card">
-            <div>
-              <p className="eyebrow">Liên hệ đặt hàng</p>
-              <h2>Cần tư vấn nhanh món phù hợp, cứ gọi hoặc nhắn Zalo cho Linh Hải</h2>
-              <p>
-                Shop hỗ trợ chọn hải sản theo nhu cầu bữa cơm gia đình, đãi khách hoặc đơn hàng giao
-                trong ngày.
-              </p>
-            </div>
-            <div className="contact-actions">
-              <a href={siteConfig.zaloLink} target="_blank" rel="noreferrer" className="solid-button">
-                Zalo: {siteConfig.zaloLabel}
-              </a>
-              <a href={buildPhoneHref(siteConfig.phoneNumber)} className="outline-button">
-                Gọi: {siteConfig.phoneNumber}
-              </a>
-            </div>
+        <section id="lien-he">
+          <h2>Liên hệ Linh Hải</h2>
+          <div className="order">
+            <a className="pill" href={siteConfig.zaloLink} target="_blank" rel="noreferrer">Nhắn Zalo ↗</a>
+            <a href={buildPhoneHref(siteConfig.phoneNumber)}>Gọi {siteConfig.phoneNumber}</a>
           </div>
         </section>
       </main>
-
-      <footer className="site-footer">
-        <p>© 2025 Linh Hải Seafood. Mọi quyền được bảo lưu.</p>
-      </footer>
+      <footer>© Linh Hải Seafood</footer>
     </div>
   )
 }
